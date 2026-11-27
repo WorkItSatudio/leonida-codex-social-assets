@@ -10,10 +10,10 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
-      - name: Decode base64 stills and commit PNGs
+      - name: Decode base64 stills and commit images
         run: |
           set -euo pipefail
-          find encoded -type f -name '*.png.b64' | while read -r f; do
+          find encoded -type f \( -name '*.png.b64' -o -name '*.jpg.b64' \) | while read -r f; do
             rel="${f#encoded/}"
             out="stills/${rel%.b64}"
             mkdir -p "$(dirname "$out")"
