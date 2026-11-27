@@ -1,0 +1,27 @@
+name: decode-assets
+on:
+  push:
+    branches: [main]
+jobs:
+  decode:
+    if: contains(github.event.head_commit.message, 'Add encoded stills')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Decode base64 stills and commit PNGs
+        run: |
+          set -euo pipefail
+          find encoded -type f -name '*.png.b64' | while read -r f; do
+            rel="${f#encoded/}"
+            out="stills/${rel%.b64}"
+            mkdir -p "$(dirname "$out")"
+            base64 -d "$f" > "$out"
+            echo "wrote $out ($(wc -c < "$out") bytes)"
+          done
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add stills
+          git commit -m "Decode public stills for Buffer" || exit 0
+          git push
